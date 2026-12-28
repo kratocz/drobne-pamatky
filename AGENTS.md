@@ -65,16 +65,26 @@ Statické per-pamatka HTML stránky (`/pamatka/<nid>-<slug>/index.html` × 82k) 
 - `https://kratocz.github.io/drobne-pamatky/sitemap-<kraj>.xml` — per-kraj chunk
 - `https://kratocz.github.io/drobne-pamatky/robots.txt`
 
+### Stav indexace a návštěvnosti (změřeno 2026-12-28)
+
+Půl roku po nasazení Google zná jen hlavní stránku. Ze Search Console za posledních 6 měsíců:
+
+- **Index:** 1 stránka z 82 177 stránek památek a hlavní stránky. Kontrola adresy URL u `pamatka/10000-…` hlásí „Google adresu URL nezná“, bez sitemapy i bez odkazující stránky.
+- **Výkon:** 1 proklik, 231 zobrazení, všechna u hlavní stránky. Ruční postihy žádné.
+- **Sitemap:** odeslaná 2026-06-12, týž den naposledy čtená s chybou „Soubor Sitemap nelze přečíst“, 0 objevených stránek. Příčina není známá: 2026-12-28 byl master index i všech 15 krajských souborů HTTP 200 a platné XML. Týž den odeslaná znovu, výsledek je potřeba zkontrolovat.
+
+**Druhá příčina je v našem HTML:** na stránky památek nevede žádný běžný odkaz. Hlavní stránka je otevírá až z mapy přes JavaScript a stránky památek odkazují jen na mapu a ven z webu, ne na sebe navzájem. Dokud Google nepřečte sitemapu, nemá se k nim jak dostat. Řešení jsou statické rozcestníky krajů, okresů a obcí (#5, #13); klientské routy `?p=/kraj/…` samy nestačí, protože odkazy musí být v HTML.
+
 ### Google Search Console setup
 
-Jednorázová ruční operace pro prvotní registraci, dále už se nic nedělá (sitemap je submit-ovaný).
+Jednorázová ruční operace pro prvotní registraci, dále už jen kontrola, že Google sitemapu opravdu přečetl.
 
 1. https://search.google.com/search-console → **Add property** → URL prefix `https://kratocz.github.io/drobne-pamatky/`
 2. Verification method: **HTML file**. Google dá soubor typu `google<hash>.html`.
 3. Stáhnout, položit do **repo ROOT** (NE do `data/`): `cp ~/Downloads/google*.html .`
 4. Commit + push + `bash scripts/deploy.sh` (deploy.sh už má `for f in $REPO_ROOT/google*.html` glob, vezme to automaticky)
 5. Po cca minutě na GSC kliknout **Verify** → "Verified ✓"
-6. **Sitemaps** v levém menu → add `sitemap.xml` → Submit
+6. **Sitemaps** v levém menu → add `sitemap.xml` → Submit. Za pár dní ověřit, že stav není „Nelze načíst“ a počet objevených stránek není 0; jinak odeslat znovu
 7. **Pages** ukazuje status indexace (prvních pár dní prázdné, pak začnou stránky „Indexed")
 
 Stejný postup funguje pro **Bing Webmaster Tools** — deploy.sh hledá také `BingSiteAuth.xml`.
@@ -144,6 +154,10 @@ podle názvu souboru. SRI/`integrity` záměrně vynechán — `beacon.min.js` j
 
 Po klonu fork-owner nastaví vlastní token (nebo nechá prázdný). Po deploy ověřit:
 `curl -s https://kratocz.github.io/drobne-pamatky/ | grep cloudflareinsights`.
+
+**Kde číst data:** Cloudflare dashboard → Observability → Analytics → Web analytics → `kratocz.github.io`. Přesná jsou jen data za posledních 7 dní, starší Cloudflare drží jako vzorek asi 10 % a nejvýš 6 měsíců. Při jednotkách návštěv proto pohled na 30 dní ukáže „No data“, i když návštěvy byly (ověřeno 2026-12-28). Za 7 dní do 2026-12-28 nebyla kromě zkušební žádná návštěva.
+
+**Token platí pro celou doménu `kratocz.github.io`**, ne pro složku. Další projekt na stejné adrese potřebuje vlastní položku a token, jinak se čísla smíchají. Osobní web `krato.cz` má vlastní.
 
 **gitleaks vs. public token (deploy gotcha):** `gitleaks` hlásí CF token v ~82k
 vygenerovaných HTML jako `generic-api-key` a blokuje `deploy.sh` commit do gh-pages
