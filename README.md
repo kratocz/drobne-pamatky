@@ -46,6 +46,35 @@ Skript přes SSH tunel stáhne aktuální data, vygeneruje JSON/GeoJSON do `data
 
 Pro deploy na `gh-pages` po commitu: `bash scripts/deploy.sh`.
 
+## Velikost webu
+
+GitHub Pages povoluje publikovaný web do velikosti [1 GB](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Po synchronizaci z 28. 12. 2026 má web **983 MB**, zbývá tedy asi 17 MB. Za předchozí půlrok přibylo 1 162 památek a web narostl zhruba o 15 MB, takže při stejném tempu dojde místo přibližně v polovině roku 2027.
+
+| Část webu | Velikost | Podíl |
+|---|---|---|
+| Náhledy fotek (`data/thumbs/`, 114 030 souborů) | 612 MB | 62 % |
+| Stránky památek (`pamatka/`, 83 318 souborů) | 275 MB | 28 % |
+| Detaily památek pro mapu (`data/details/`) | 39 MB | 4 % |
+| Vyhledávací index, body mapy, seznam náhledů, sitemapy | asi 56 MB | 6 % |
+
+Náhledy jsou ve formátu AVIF, mají nejvýše 250 px na delší straně a kvalitu 50. Fotky v plném rozlišení zůstávají na původním webu, na který vede odkaz u každé památky.
+
+### Jak web zmenšit
+
+| Možnost | Úspora | Cena |
+|---|---|---|
+| Nenasazovat `data/thumbs-manifest.json` | 12 MB | žádná, web ho nečte, potřebuje ho jen synchronizace |
+| Odstranit z náhledů metadata (Exif) | asi 36 MB | žádná viditelná, náhledy se musí jednou vygenerovat znovu |
+| Kvalita náhledů 45 místo 50 | asi 130 MB včetně metadat | mírně měkčí obraz, při srovnání viditelné i na běžných fotkách |
+| Kvalita náhledů 40 | asi 235 MB | znatelně rozmazanější kámen a nápisy |
+| Kvalita náhledů 35 | asi 300 MB | viditelná ztráta detailů |
+| Vypustit ze stránek památek strukturovaná data `BreadcrumbList` | asi 27 MB | méně informací pro vyhledávače |
+| Úspornější formát `data/pamatky.geojson` | asi 8 MB | úprava načítání mapy |
+
+**Rozhodnutí (28. 12. 2026):** náhledy zatím zůstávají v kvalitě 50. Kvalita 45 je přijatelná, ale rozdíl je vidět i na běžných fotkách, takže se použije, až bude místo opravdu potřeba.
+
+**Doporučený další krok:** první dvě možnosti z tabulky. Kvalitu nezhorší a dohromady ušetří asi 48 MB.
+
 ## Struktura
 
 ```

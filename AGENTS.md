@@ -55,6 +55,37 @@ Co skript dělá:
 
 Pro nasazení změn do `gh-pages` po commitu: `bash scripts/deploy.sh`.
 
+## Velikost webu a limit GitHub Pages (změřeno 2026-12-28)
+
+Rozpis velikosti, tabulka možností s úsporami a rozhodnutí jsou v [README.md](README.md#velikost-webu), tady je jen to, co je potřeba k další práci.
+
+- **Platí:** náhledy zůstávají na `-q 50`. Rozhodl správce repa po srovnání ukázek: rozdíl proti kvalitě 45 je vidět i na běžných fotkách. Kvalitu neměň bez výslovného souhlasu.
+- **Kdy se k tomu vrátit:** nasazený web má 983 MB z 1 GB, předchozí nasazení mělo 968 MB. Velikost změř po každé synchronizaci ještě před `deploy.sh` a před přidáním rozcestníků (#5, #13). Napřed použij kroky bez ztráty kvality: nenasazovat `data/thumbs-manifest.json` (12 MB) a odstranit z náhledů metadata (asi 36 MB).
+
+Velikost nasazené verze přesně v bajtech (`du` u malých souborů počítá celé bloky a nadhodnocuje):
+
+```bash
+git fetch origin gh-pages
+git ls-tree -r -l FETCH_HEAD | awk '{t+=$4} END {printf "%.1f MB\n", t/1e6}'
+```
+
+**Co je už vyzkoušené (120 náhodných fotek, z originálů, `avifenc` 1.4.2, `--speed 6 --ignore-exif --ignore-xmp`):**
+
+| Kvalita | Průměrný náhled | Úspora na celku | SSIM proti zmenšenému originálu (medián) |
+|---|---|---|---|
+| 50 | 4,8 kB | 38 MB | 0,940 |
+| 45 | 4,0 kB | 135 MB | 0,925 |
+| 42 | 3,4 kB | 211 MB | 0,911 |
+| 40 | 3,2 kB | 235 MB | 0,906 |
+| 35 | 2,6 kB | 300 MB | 0,888 |
+
+Úspora je proti dnešním náhledům, které mají ve vzorku průměrně 5,1 kB a obsahují metadata. U kvality 45 vyšla na větším vzorku 400 fotek úspora 21 %, tedy asi 129 MB.
+
+- **Metadata:** `build_thumbnails.py` volá `avifenc` bez `--ignore-exif --ignore-xmp`, takže každý náhled nese zbytečných zhruba 250 až 300 bajtů. Na 300 fotkách vyšlo překomprimování v kvalitě 50 s těmito přepínači o 5,8 % menší (asi 36 MB) a SSIM se nezměnilo (medián rozdílu 0,0001). `avifdec --info` přitom hlásí jen 68 bajtů Exif, tím se nenech zmást. Dva náhledy ze 114 030 mají v hlavičce otočení (`irot`/`imir`), u nich po odstranění metadat zkontroluj orientaci.
+- **Nevyplatí se:** pomalejší kodér (`--speed 3` a `0` dávají prakticky stejnou velikost a trvají 10× a 40× déle), mazání duplicitních a nepoužitých náhledů (dohromady asi 1 MB).
+- **Překomprimování všech náhledů** trvá při 6 vláknech asi 85 minut. Dělej ho vždy z originálů, ne z dnešních AVIF, do zvláštní složky a dnešní náhledy vyměň až po kontrole. `convert_one` existující soubory přeskakuje (viz níže).
+- **Originály:** většina je v místním zrcadle původního webu (výchozí `MIRROR_ROOT` v `build_thumbnails.py`), 2 320 zbývajících je v `scripts/snapshot/out/originals/` (762 MB, gitignored). Fotky z dalších synchronizací v nich nebudou.
+
 ## SEO + Search Console (per-pamatka HTML, issue #5)
 
 Statické per-pamatka HTML stránky (`/pamatka/<nid>-<slug>/index.html` × 82k) generuje `scripts/snapshot/build_static_pages.py` v rámci `sync-from-source.sh` (krok `[2b/8]`). Šablony v `scripts/snapshot/templates/`, šable `assets/page.css`. Sitemap rozdělen po 15 krajích/skupinách (14 krajů + `ostatni`) + master index, povolen v `robots.txt`.
