@@ -457,8 +457,8 @@
             html,
             className: 'dp-marker-wrapper',
             iconSize: [36, 36],
-            iconAnchor: [18, 36],
-            popupAnchor: [0, -36],
+            iconAnchor: [18, 43],  // hrot otočeného čtverce: 18 + 18·√2
+            popupAnchor: [0, -43],
         });
         activeIconCache.set(idxKat, icon);
         return icon;
@@ -474,24 +474,12 @@
         if (!props) return;
         const icon = buildActiveIcon(props.katIdx);
         const latlng = [props.lat, props.lon];
-        // Bílá podložka přes glify tečku (POINT_SIZE=6 px, takže 8 px radius ji s rezervou překryje).
-        // V icon módu (zoom ≥ ICON_MODE_MIN_ZOOM) je glify schované – kruh vidět nebude
-        // protože je za teardropem a podkladová mapa ho neukáže.
-        const masker = L.circleMarker(latlng, {
-            radius: 8,
-            fillColor: '#ffffff',
-            fillOpacity: 1,
-            stroke: false,
-            interactive: false,
-            pane: 'overlayPane',
-        });
-        const teardrop = L.marker(latlng, {
+        activeOverlay = L.marker(latlng, {
             icon,
             interactive: false,  // neblokovat click na glify pod ním
             keyboard: false,
             zIndexOffset: 1000,
         });
-        activeOverlay = L.layerGroup([masker, teardrop]);
         activeOverlay.addTo(map);
     };
 
@@ -512,8 +500,8 @@
             html,
             className: 'dp-marker-wrapper',
             iconSize: [28, 28],
-            iconAnchor: [14, 28],
-            popupAnchor: [0, -28],
+            iconAnchor: [14, 34],  // hrot otočeného čtverce: 14 + 14·√2
+            popupAnchor: [0, -34],
         });
         iconCache.set(idxKat, icon);
         return icon;
@@ -531,7 +519,7 @@
         const lat = coords[idx * 2];
         const lng = coords[idx * 2 + 1];
         marker = L.marker([lat, lng], { icon: buildIcon(katIdx[idx]) });
-        marker.bindTooltip(escapeHtml(names[idx] || '?'), { direction: 'top', offset: [0, -10] });
+        marker.bindTooltip(escapeHtml(names[idx] || '?'), { direction: 'top', offset: [0, -34] });
         marker.on('click', () => {
             const props = propsByNid(nid);
             if (!props) return;

@@ -175,30 +175,44 @@ main {
     text-decoration: underline;
 }
 
-/* ===== Marker (jen active overlay – běžné body kreslí WebGL přes leaflet.glify) ===== */
+/* ===== Marker (ikony od ICON_MODE_MIN_ZOOM + active overlay; níž kreslí body WebGL) =====
+   Rozměry musí sedět s iconSize/iconAnchor v buildIcon a buildActiveIcon (app.js),
+   jinak se označený špendlík nekryje s běžným pod ním a vypadá zdvojeně. */
 .dp-marker-wrapper {
     background: transparent !important;
     border: none !important;
 }
 
 .dp-marker {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
     border-radius: 50% 50% 50% 0;
     transform: rotate(-45deg);
-    border: 3px solid #ffffff;
-    box-shadow: 0 0 0 2px #1f2937,
-                0 4px 10px rgba(0, 0, 0, 0.45);
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .dp-marker svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     fill: #ffffff;
     transform: rotate(45deg);
+}
+
+.dp-marker-active {
+    width: 36px;
+    height: 36px;
+    border-width: 3px;
+    box-shadow: 0 0 0 2px #1f2937,
+                0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.dp-marker-active svg {
+    width: 16px;
+    height: 16px;
 }
 
 /* Glify canvas plovoucí nad mapou – ujistit se, že přijímá kurzor/click. */
