@@ -136,7 +136,7 @@ Ne `sites/default/files/<rok>/...` (běžný Drupal config), ale jen `files/<rok
 
 `export.py`, `build_thumbnails.py`, `init_thumbs_manifest.py` čtou `OLD_DB_USER`, `OLD_DB_PASSWORD`, `OLD_DB_NAME` z env vars (typicky přes `set -a; source .env; set +a`). Sync skript (`sync-from-source.sh`) je nahraje sám. Host a port jsou hardcoded na `127.0.0.1:13306` (přes SSH tunel).
 
-V git historii **byl** kdysi hardcoded `password="xnet"` — heslo smazáno přes `git-filter-repo` a repo přepnuto na private. Pre-commit hook `gitleaks` (globální, `core.hooksPath`) předchází opakování.
+V kódu bylo kdysi napsané heslo k DB, z historie bylo odstraněno přes `git-filter-repo`. Repo je **veřejné**, proto hodnotu žádného hesla nepiš ani do dokumentace, issues a commit messages, a to ani jako příklad. Pre-commit hook `gitleaks` (globální, `core.hooksPath`) krátké heslo v textu nemusí zachytit.
 
 ### Cloudflare Web Analytics beacon (issue #14)
 
