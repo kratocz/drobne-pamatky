@@ -20,6 +20,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import time
 import unicodedata
 from multiprocessing import Pool
@@ -256,17 +257,27 @@ def write_sitemaps(rendered, build_date, env):
     )
 
 
+def reset_pages_dir(pages_dir):
+    """Vyprázdní výstup z minulého běhu.
+
+    Bez toho by zůstaly stránky smazaných památek a staré adresy
+    přejmenovaných; sync-from-source.sh kopíruje celý adresář.
+    """
+    shutil.rmtree(pages_dir, ignore_errors=True)
+    pages_dir.mkdir(parents=True)
+
+
 def main():
     p = argparse.ArgumentParser(description="Per-pamatka HTML + sitemap (issue #5)")
     p.add_argument("--limit", type=int, default=None, help="Pilot: jen N záznamů")
     p.add_argument("--workers", type=int, default=os.cpu_count() or 4)
     args = p.parse_args()
 
-    (OUT_DIR / "pamatka").mkdir(parents=True, exist_ok=True)
-
     print("Načítám details + lookups …", flush=True)
     items, _ = load_all_inputs(limit=args.limit)
     print(f"  → {len(items)} záznamů", flush=True)
+
+    reset_pages_dir(OUT_DIR / "pamatka")
 
     t0 = time.time()
     print(f"Renderuji ({args.workers} workers) …", flush=True)

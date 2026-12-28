@@ -7,7 +7,7 @@ Exit code 0 = pass, 1 = aspoň jeden FAIL.
 """
 
 import sys
-from build_static_pages import slugify, build_context, _cf_beacon_snippet
+from build_static_pages import slugify, build_context, reset_pages_dir, _cf_beacon_snippet
 
 LOOKUPS_FIXTURE = {
     "druh": {"5": "Kříž", "10": "Socha"},
@@ -126,7 +126,20 @@ check("snippet XSS token → prázdný", _cf_beacon_snippet(), "")
 del _os.environ["CF_BEACON_TOKEN"]
 check("snippet bez env → prázdný", _cf_beacon_snippet(), "")
 
+# ── reset_pages_dir: stránky z minulého běhu nesmí přežít ─────────
+print("\nreset_pages_dir():")
+import tempfile
+from pathlib import Path
+with tempfile.TemporaryDirectory() as tmp:
+    pages = Path(tmp) / "pamatka"
+    reset_pages_dir(pages)
+    check("chybějící adresář → vytvoří", pages.is_dir(), True)
+    (pages / "1-stary-nazev").mkdir()
+    (pages / "1-stary-nazev" / "index.html").write_text("x")
+    reset_pages_dir(pages)
+    check("starý výstup → smazán", list(pages.iterdir()), [])
+
 print()
-total = 37
+total = 39
 print(f"{total - failed}/{total} passed")
 sys.exit(0 if failed == 0 else 1)
